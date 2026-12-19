@@ -20,9 +20,9 @@
 
 | 模式 | 兜底策略 | 浏览器访问冷门海外站 | 系统 / IDE / 后台工具防偷跑 | 规则数（MetaCubeX `.mrs` 体积） | 适用场景 |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| **`hybrid`（默认推荐）** | 浏览器海外兜底代理<br>非浏览器 `MATCH,DIRECT` | **自动走代理**（国内站与国内 IP 直连） | **自动直连**（Google / AI / GFW / Telegram 仍走代理） | 37 条（13 份，约 616 KB） | **绝大多数用户的首选**：刷网页不操心、后台不偷跑 |
-| **`blacklist`** | 全局 `MATCH,DIRECT` | 仅已收录的被墙 / Google / AI / Telegram 走代理 | **极简直连**，最省流量与内存 | 12 条（7 份，约 55 KB） | 极度追求低内存/省流量，愿意按需手动补代理域名 |
-| **`whitelist`** | 全局 `MATCH,PROXY` | **自动走代理** | 仅直连清单与国内 IP 直连，未入表海外流量会走代理 | 27 条（10 份，约 820 KB） | 希望所有未识别海外连接默认走代理的传统习惯 |
+| **`hybrid`（默认推荐）** | 浏览器海外兜底代理<br>非浏览器 `MATCH,DIRECT` | **自动走代理**（国内站与国内 IP 直连） | **自动直连**（Google / AI / GFW / Telegram 仍走代理） | 38 条（13 份，约 616 KB） | **绝大多数用户的首选**：刷网页不操心、后台不偷跑 |
+| **`blacklist`** | 全局 `MATCH,DIRECT` | 仅已收录的被墙 / Google / AI / Telegram 走代理 | **极简直连**，最省流量与内存 | 13 条（7 份，约 55 KB） | 极度追求低内存/省流量，愿意按需手动补代理域名 |
+| **`whitelist`** | 全局 `MATCH,PROXY` | **自动走代理** | 仅直连清单与国内 IP 直连，未入表海外流量会走代理 | 28 条（10 份，约 820 KB） | 希望所有未识别海外连接默认走代理的传统习惯 |
 
 ---
 
@@ -155,64 +155,67 @@ dns:
 
 Clash 按从上到下顺序匹配，**命中第一条即停止**（`{group}` 自动替换为各订阅自身的主代理组）。
 
-### 混合模式（`--mode hybrid`，默认，37 条）
+### 混合模式（`--mode hybrid`，默认，38 条）
 
 | 顺序 | 规则 | 策略 | 说明 |
 | :---: | :--- | :---: | :--- |
 | 1 | `RULE-SET,private` | `DIRECT` | 局域网 / 私有域名直连 |
 | 2–3 | `DOMAIN-SUFFIX,gvt2.com`、`DOMAIN,statsig.anthropic.com` | `{group}` | 放行 Chrome 组件更新与 Claude 特性开关（防 `reject` 误杀） |
 | 4 | `RULE-SET,reject` | `REJECT` | 广告与追踪域名拦截 |
-| 5–8 | `bing.com` / `bing.net` / `bingapis.com` / `bingj.com` | `DIRECT` | Bing 国内搜索、联想 API、静态资源与快照直连 |
-| 9–13 | `steamcontent.com` / `steamserver.net` / `steamchina.com` / `st.dl.pinyuncloud.com` / `steampipe.akamaized.net` | `DIRECT` | Steam 游戏本体/更新 CDN 与 CM 连接直连 |
-| 14–15 | `qoder.sh` / `traecdn.us` | `DIRECT` | Qoder API 与 Trae 国际版静态资源/安装包 CDN 直连 |
-| 16–17 | `RULE-SET,icloud` / `RULE-SET,apple` | `DIRECT` | iCloud 与 Apple 国内 CDN 直连 |
-| 18–19 | `RULE-SET,google` / `DOMAIN-SUFFIX,gstatic.cn` | `{group}` | Google 全家桶（含 YouTube / `googleapis` / `gstatic` 等）走代理 |
-| 20 | `RULE-SET,ai` | `{group}` | 海外 AI 服务（OpenAI / Claude / Cursor / Copilot / Gemini / Perplexity / Grok 等）走代理 |
-| 21 | `RULE-SET,gfw` | `{group}` | GFW 被墙域名（GitHub / X / Reddit / Discord / Steam 商店与社区等）走代理 |
-| 22 | `RULE-SET,telegram` | `{group}` | Telegram 域名走代理 |
-| 23 | `DOMAIN-SUFFIX,challenges.cloudflare.com` | `{group}` | Cloudflare 人机验证走代理，避免与代理站点出口 IP 不一致导致 Turnstile 失败 |
-| 24 | `RULE-SET,telegramcidr` (`no-resolve`) | `{group}` | Telegram 纯 IP 连接走代理（免 DNS 解析） |
-| 25 | `RULE-SET,microsoftcn` | `DIRECT` | 微软中国 / Windows 更新与 CN 服务直连（置于 `gfw`/`ai` 之后，不误伤 Copilot/OneDrive） |
-| 26 | `RULE-SET,direct` | `DIRECT` | 国内网站与常用下载 CDN 直连（优先于浏览器海外兜底） |
-| 27–30 | `RULE-SET,lancidr` / `cncidr` (`no-resolve`)、`GEOIP,LAN` / `CN` | `DIRECT` | 局域网与中国大陆 IP 直连 |
-| 31–36 | `PROCESS-NAME`（`chrome.exe` / `msedge.exe` / `ego.exe` / `firefox.exe` / `brave.exe` / `arc.exe`） | `{group}` | 浏览器未命中国内规则/国内 IP 的冷门海外站自动走代理 |
-| 37 | `MATCH` | `DIRECT` | 非浏览器系统/后台/IDE/桌面工具其余未命中流量默认直连，杜绝偷跑 |
+| 5 | `DOMAIN,persistent.oaistatic.com` | `REJECT` | 拦截 Codex / OpenAI 持续消耗流量的静态资源域名 |
+| 6–9 | `bing.com` / `bing.net` / `bingapis.com` / `bingj.com` | `DIRECT` | Bing 国内搜索、联想 API、静态资源与快照直连 |
+| 10–14 | `steamcontent.com` / `steamserver.net` / `steamchina.com` / `st.dl.pinyuncloud.com` / `steampipe.akamaized.net` | `DIRECT` | Steam 游戏本体/更新 CDN 与 CM 连接直连 |
+| 15–16 | `qoder.sh` / `traecdn.us` | `DIRECT` | Qoder API 与 Trae 国际版静态资源/安装包 CDN 直连 |
+| 17–18 | `RULE-SET,icloud` / `RULE-SET,apple` | `DIRECT` | iCloud 与 Apple 国内 CDN 直连 |
+| 19–20 | `RULE-SET,google` / `DOMAIN-SUFFIX,gstatic.cn` | `{group}` | Google 全家桶（含 YouTube / `googleapis` / `gstatic` 等）走代理 |
+| 21 | `RULE-SET,ai` | `{group}` | 海外 AI 服务（OpenAI / Claude / Cursor / Copilot / Gemini / Perplexity / Grok 等）走代理 |
+| 22 | `RULE-SET,gfw` | `{group}` | GFW 被墙域名（GitHub / X / Reddit / Discord / Steam 商店与社区等）走代理 |
+| 23 | `RULE-SET,telegram` | `{group}` | Telegram 域名走代理 |
+| 24 | `DOMAIN-SUFFIX,challenges.cloudflare.com` | `{group}` | Cloudflare 人机验证走代理，避免与代理站点出口 IP 不一致导致 Turnstile 失败 |
+| 25 | `RULE-SET,telegramcidr` (`no-resolve`) | `{group}` | Telegram 纯 IP 连接走代理（免 DNS 解析） |
+| 26 | `RULE-SET,microsoftcn` | `DIRECT` | 微软中国 / Windows 更新与 CN 服务直连（置于 `gfw`/`ai` 之后，不误伤 Copilot/OneDrive） |
+| 27 | `RULE-SET,direct` | `DIRECT` | 国内网站与常用下载 CDN 直连（优先于浏览器海外兜底） |
+| 28–31 | `RULE-SET,lancidr` / `cncidr` (`no-resolve`)、`GEOIP,LAN` / `CN` | `DIRECT` | 局域网与中国大陆 IP 直连 |
+| 32–37 | `PROCESS-NAME`（`chrome.exe` / `msedge.exe` / `ego.exe` / `firefox.exe` / `brave.exe` / `arc.exe`） | `{group}` | 浏览器未命中国内规则/国内 IP 的冷门海外站自动走代理 |
+| 38 | `MATCH` | `DIRECT` | 非浏览器系统/后台/IDE/桌面工具其余未命中流量默认直连，杜绝偷跑 |
 
 <details>
-<summary>展开查看：黑名单模式（<code>--mode blacklist</code>，12 条）与白名单模式（<code>--mode whitelist</code>，27 条）完整规则表</summary>
+<summary>展开查看：黑名单模式（<code>--mode blacklist</code>，13 条）与白名单模式（<code>--mode whitelist</code>，28 条）完整规则表</summary>
 
-#### 黑名单模式（`--mode blacklist`，12 条）
-
-| 顺序 | 规则 | 策略 | 说明 |
-| :---: | :--- | :---: | :--- |
-| 1 | `RULE-SET,private` | `DIRECT` | 局域网 / 私有域名直连 |
-| 2–3 | `DOMAIN-SUFFIX,gvt2.com`、`DOMAIN,statsig.anthropic.com` | `{group}` | 放行 Chrome 组件更新与 Claude 特性开关（防 `reject` 误杀） |
-| 4 | `RULE-SET,reject` | `REJECT` | 广告与追踪域名拦截 |
-| 5–6 | `RULE-SET,google` / `DOMAIN-SUFFIX,gstatic.cn` | `{group}` | Google 全家桶走代理 |
-| 7 | `RULE-SET,ai` | `{group}` | 海外 AI 服务（OpenAI / Claude / Cursor / Copilot / Gemini 等）走代理 |
-| 8 | `RULE-SET,gfw` | `{group}` | GFW 被墙域名走代理 |
-| 9 | `RULE-SET,telegram` | `{group}` | Telegram 域名走代理 |
-| 10 | `DOMAIN-SUFFIX,challenges.cloudflare.com` | `{group}` | Cloudflare 人机验证走代理 |
-| 11 | `RULE-SET,telegramcidr` (`no-resolve`) | `{group}` | Telegram 纯 IP 连接走代理 |
-| 12 | `MATCH` | `DIRECT` | 其余全部默认直连 |
-
-#### 白名单模式（`--mode whitelist`，27 条）
+#### 黑名单模式（`--mode blacklist`，13 条）
 
 | 顺序 | 规则 | 策略 | 说明 |
 | :---: | :--- | :---: | :--- |
 | 1 | `RULE-SET,private` | `DIRECT` | 局域网 / 私有域名直连 |
 | 2–3 | `DOMAIN-SUFFIX,gvt2.com`、`DOMAIN,statsig.anthropic.com` | `{group}` | 放行 Chrome 组件更新与 Claude 特性开关（防 `reject` 误杀） |
 | 4 | `RULE-SET,reject` | `REJECT` | 广告与追踪域名拦截 |
-| 5–8 | `bing.com` / `bing.net` / `bingapis.com` / `bingj.com` | `DIRECT` | Bing 国内搜索、联想 API、静态资源与快照直连 |
-| 9–13 | `steamcontent.com` / `steamserver.net` / `steamchina.com` / `st.dl.pinyuncloud.com` / `steampipe.akamaized.net` | `DIRECT` | Steam 游戏下载/更新 CDN 与 CM 连接直连 |
-| 14–15 | `qoder.sh` / `traecdn.us` | `DIRECT` | Qoder API 与 Trae 国际版静态资源/安装包 CDN 直连 |
-| 16–17 | `RULE-SET,icloud` / `RULE-SET,apple` | `DIRECT` | iCloud 与 Apple 国内 CDN 直连 |
-| 18–19 | `RULE-SET,google` / `DOMAIN-SUFFIX,gstatic.cn` | `{group}` | Google 大陆可直连域名与 `gstatic.cn` 强制走代理 |
-| 20 | `RULE-SET,gfw` | `{group}` | GFW 被墙域名走代理 |
-| 21 | `RULE-SET,direct` | `DIRECT` | 国内网站与微软 / 游戏 / 驱动下载 CDN 直连 |
-| 22 | `RULE-SET,proxy` | `{group}` | 海外常见服务走代理 |
-| 23–26 | `RULE-SET,lancidr` / `cncidr` (`no-resolve`)、`GEOIP,LAN` / `CN` | `DIRECT` | 局域网与中国大陆 IP 直连 |
-| 27 | `MATCH` | `{group}` | 其余未命中流量默认走主代理组兜底 |
+| 5 | `DOMAIN,persistent.oaistatic.com` | `REJECT` | 拦截 Codex / OpenAI 持续消耗流量的静态资源域名 |
+| 6–7 | `RULE-SET,google` / `DOMAIN-SUFFIX,gstatic.cn` | `{group}` | Google 全家桶走代理 |
+| 8 | `RULE-SET,ai` | `{group}` | 海外 AI 服务（OpenAI / Claude / Cursor / Copilot / Gemini 等）走代理 |
+| 9 | `RULE-SET,gfw` | `{group}` | GFW 被墙域名走代理 |
+| 10 | `RULE-SET,telegram` | `{group}` | Telegram 域名走代理 |
+| 11 | `DOMAIN-SUFFIX,challenges.cloudflare.com` | `{group}` | Cloudflare 人机验证走代理 |
+| 12 | `RULE-SET,telegramcidr` (`no-resolve`) | `{group}` | Telegram 纯 IP 连接走代理 |
+| 13 | `MATCH` | `DIRECT` | 其余全部默认直连 |
+
+#### 白名单模式（`--mode whitelist`，28 条）
+
+| 顺序 | 规则 | 策略 | 说明 |
+| :---: | :--- | :---: | :--- |
+| 1 | `RULE-SET,private` | `DIRECT` | 局域网 / 私有域名直连 |
+| 2–3 | `DOMAIN-SUFFIX,gvt2.com`、`DOMAIN,statsig.anthropic.com` | `{group}` | 放行 Chrome 组件更新与 Claude 特性开关（防 `reject` 误杀） |
+| 4 | `RULE-SET,reject` | `REJECT` | 广告与追踪域名拦截 |
+| 5 | `DOMAIN,persistent.oaistatic.com` | `REJECT` | 拦截 Codex / OpenAI 持续消耗流量的静态资源域名 |
+| 6–9 | `bing.com` / `bing.net` / `bingapis.com` / `bingj.com` | `DIRECT` | Bing 国内搜索、联想 API、静态资源与快照直连 |
+| 10–14 | `steamcontent.com` / `steamserver.net` / `steamchina.com` / `st.dl.pinyuncloud.com` / `steampipe.akamaized.net` | `DIRECT` | Steam 游戏下载/更新 CDN 与 CM 连接直连 |
+| 15–16 | `qoder.sh` / `traecdn.us` | `DIRECT` | Qoder API 与 Trae 国际版静态资源/安装包 CDN 直连 |
+| 17–18 | `RULE-SET,icloud` / `RULE-SET,apple` | `DIRECT` | iCloud 与 Apple 国内 CDN 直连 |
+| 19–20 | `RULE-SET,google` / `DOMAIN-SUFFIX,gstatic.cn` | `{group}` | Google 大陆可直连域名与 `gstatic.cn` 强制走代理 |
+| 21 | `RULE-SET,gfw` | `{group}` | GFW 被墙域名走代理 |
+| 22 | `RULE-SET,direct` | `DIRECT` | 国内网站与微软 / 游戏 / 驱动下载 CDN 直连 |
+| 23 | `RULE-SET,proxy` | `{group}` | 海外常见服务走代理 |
+| 24–27 | `RULE-SET,lancidr` / `cncidr` (`no-resolve`)、`GEOIP,LAN` / `CN` | `DIRECT` | 局域网与中国大陆 IP 直连 |
+| 28 | `MATCH` | `{group}` | 其余未命中流量默认走主代理组兜底 |
 
 </details>
 

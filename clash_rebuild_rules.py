@@ -172,6 +172,7 @@ RULE_TEMPLATES = {
         'DOMAIN-SUFFIX,gvt2.com,{group}',                  # 放行 Google/Chrome 组件下载（避免被 reject 误杀）
         'DOMAIN,statsig.anthropic.com,{group}',            # 放行 Claude 特性开关（避免被 reject 误杀）
         'RULE-SET,reject,REJECT',                          # 广告/追踪域名拦截
+        'DOMAIN,persistent.oaistatic.com,REJECT',          # 拦截 Codex/OpenAI 持续拉取流量的静态资源域名
         'DOMAIN-SUFFIX,bing.com,DIRECT',                   # Bing 国内搜索直连
         'DOMAIN-SUFFIX,bing.net,DIRECT',                   # Bing 静态资源/缩略图 CDN 直连
         'DOMAIN-SUFFIX,bingapis.com,DIRECT',               # Bing 搜索联想 API 直连
@@ -211,6 +212,7 @@ RULE_TEMPLATES = {
         'DOMAIN-SUFFIX,gvt2.com,{group}',                  # 放行 Google/Chrome 组件下载（避免被 reject 误杀）
         'DOMAIN,statsig.anthropic.com,{group}',            # 放行 Claude 特性开关（避免被 reject 误杀）
         'RULE-SET,reject,REJECT',                          # 广告/追踪域名拦截
+        'DOMAIN,persistent.oaistatic.com,REJECT',          # 拦截 Codex/OpenAI 持续拉取流量的静态资源域名
         'RULE-SET,google,{group}',                         # Google 全家桶（含 Antigravity / YouTube / gstatic 等）走代理
         'DOMAIN-SUFFIX,gstatic.cn,{group}',                # Google gstatic.cn 强制走代理
         'RULE-SET,ai,{group}',                             # 海外 AI 服务（OpenAI/Claude/Cursor/Copilot/Gemini 等）走代理
@@ -225,6 +227,7 @@ RULE_TEMPLATES = {
         'DOMAIN-SUFFIX,gvt2.com,{group}',        # 放行 Google/Chrome 组件下载（避免被 reject 误杀）
         'DOMAIN,statsig.anthropic.com,{group}',  # 放行 Claude 特性开关（避免被 reject 误杀）
         'RULE-SET,reject,REJECT',
+        'DOMAIN,persistent.oaistatic.com,REJECT', # 拦截 Codex/OpenAI 持续拉取流量的静态资源域名
         'DOMAIN-SUFFIX,bing.com,DIRECT',         # Bing 国内搜索直连（置于 reject 后保留广告拦截，置于 gfw/proxy 前防走代理）
         'DOMAIN-SUFFIX,bing.net,DIRECT',         # Bing 静态资源/缩略图 CDN 直连
         'DOMAIN-SUFFIX,bingapis.com,DIRECT',     # Bing 搜索联想 API 直连
