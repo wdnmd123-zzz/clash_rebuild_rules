@@ -20,8 +20,8 @@
 
 | 模式 | 兜底策略 | 浏览器访问冷门海外站 | 系统 / IDE / 后台工具防偷跑 | 规则数（MetaCubeX `.mrs` 体积） | 适用场景 |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| **`hybrid`（默认推荐）** | 浏览器海外兜底代理<br>非浏览器 `MATCH,DIRECT` | **自动走代理**（国内站与国内 IP 直连） | **自动直连**（Google / AI / GFW / Telegram 仍走代理） | 38 条（13 份，约 616 KB） | **绝大多数用户的首选**：刷网页不操心、后台不偷跑 |
-| **`blacklist`** | 全局 `MATCH,DIRECT` | 仅已收录的被墙 / Google / AI / Telegram 走代理 | **极简直连**，最省流量与内存 | 13 条（7 份，约 55 KB） | 极度追求低内存/省流量，愿意按需手动补代理域名 |
+| **`hybrid`（默认推荐）** | 浏览器海外兜底代理<br>非浏览器 `MATCH,DIRECT` | **自动走代理**（国内站与国内 IP 直连） | **自动直连**（Google / AI / GFW / Telegram 仍走代理） | 40 条（13 份，约 616 KB） | **绝大多数用户的首选**：刷网页不操心、后台不偷跑 |
+| **`blacklist`** | 全局 `MATCH,DIRECT` | 仅已收录的被墙 / Google / AI / Telegram 走代理 | **极简直连**，最省流量与内存 | 15 条（7 份，约 55 KB） | 极度追求低内存/省流量，愿意按需手动补代理域名 |
 | **`whitelist`** | 全局 `MATCH,PROXY` | **自动走代理** | 仅直连清单与国内 IP 直连，未入表海外流量会走代理 | 28 条（10 份，约 820 KB） | 希望所有未识别海外连接默认走代理的传统习惯 |
 
 ---
@@ -113,7 +113,7 @@ python clash_rebuild_rules.py --restore
 
 1. **重新加载生效**：运行脚本后，打开 **Clash Verge → 订阅（Profiles）**，点击当前激活的订阅卡片重新加载（或点击右上角重启内核）。
 2. **查看与微调规则**：右键订阅 → **「编辑规则」**，顶部无删除线的条目为当前生效规则，下方带红色删除线的为已屏蔽的原订阅旧规则。
-   - 混合模式默认覆盖 `chrome.exe`、`msedge.exe`、`ego.exe`、`firefox.exe`、`brave.exe`、`arc.exe`；若使用其它浏览器，直接在「编辑规则」顶部补充 `PROCESS-NAME,你的浏览器.exe,主代理组` 即可。
+   - 混合模式默认覆盖 `chrome.exe`、`msedge.exe`、`ego.exe`、`firefox.exe`、`brave.exe`、`arc.exe` 及 Gemini 桌面端（`Gemini.exe` / `GeminiConnector.exe`）；若使用其它浏览器或桌面端，直接在「编辑规则」顶部补充 `PROCESS-NAME,你的进程名.exe,主代理组` 即可。
    - 若某浏览器下载大文件时遇到未收录的海外 CDN，或某非浏览器工具需要走代理，直接添加一条 `DOMAIN-SUFFIX` / `PROCESS-NAME` 自定义规则，后续重跑脚本会自动保留。
 3. **DNS 覆盖建议（重要）**：
    - 在 Clash Verge 的 **「设置 → DNS 覆盖」** 中，建议将 `nameserver` 与 `direct-nameserver` **仅保留国内加密 DoH**，移除明文 `8.8.8.8`（避免 UDP 53 污染或国内/双栈 CDN 被抢答解析到海外 IP 而绕过 `GEOIP,CN`）：
@@ -155,7 +155,7 @@ dns:
 
 Clash 按从上到下顺序匹配，**命中第一条即停止**（`{group}` 自动替换为各订阅自身的主代理组）。
 
-### 混合模式（`--mode hybrid`，默认，38 条）
+### 混合模式（`--mode hybrid`，默认，40 条）
 
 | 顺序 | 规则 | 策略 | 说明 |
 | :---: | :--- | :---: | :--- |
@@ -177,12 +177,13 @@ Clash 按从上到下顺序匹配，**命中第一条即停止**（`{group}` 自
 | 27 | `RULE-SET,direct` | `DIRECT` | 国内网站与常用下载 CDN 直连（优先于浏览器海外兜底） |
 | 28–31 | `RULE-SET,lancidr` / `cncidr` (`no-resolve`)、`GEOIP,LAN` / `CN` | `DIRECT` | 局域网与中国大陆 IP 直连 |
 | 32–37 | `PROCESS-NAME`（`chrome.exe` / `msedge.exe` / `ego.exe` / `firefox.exe` / `brave.exe` / `arc.exe`） | `{group}` | 浏览器未命中国内规则/国内 IP 的冷门海外站自动走代理 |
-| 38 | `MATCH` | `DIRECT` | 非浏览器系统/后台/IDE/桌面工具其余未命中流量默认直连，杜绝偷跑 |
+| 38–39 | `PROCESS-NAME`（`Gemini.exe` / `GeminiConnector.exe`） | `{group}` | Gemini 桌面客户端及本地连接服务走代理（兜底 TUN 下纯 IP / QUIC 连接） |
+| 40 | `MATCH` | `DIRECT` | 非浏览器系统/后台/IDE/桌面工具其余未命中流量默认直连，杜绝偷跑 |
 
 <details>
-<summary>展开查看：黑名单模式（<code>--mode blacklist</code>，13 条）与白名单模式（<code>--mode whitelist</code>，28 条）完整规则表</summary>
+<summary>展开查看：黑名单模式（<code>--mode blacklist</code>，15 条）与白名单模式（<code>--mode whitelist</code>，28 条）完整规则表</summary>
 
-#### 黑名单模式（`--mode blacklist`，13 条）
+#### 黑名单模式（`--mode blacklist`，15 条）
 
 | 顺序 | 规则 | 策略 | 说明 |
 | :---: | :--- | :---: | :--- |
@@ -196,7 +197,8 @@ Clash 按从上到下顺序匹配，**命中第一条即停止**（`{group}` 自
 | 10 | `RULE-SET,telegram` | `{group}` | Telegram 域名走代理 |
 | 11 | `DOMAIN-SUFFIX,challenges.cloudflare.com` | `{group}` | Cloudflare 人机验证走代理 |
 | 12 | `RULE-SET,telegramcidr` (`no-resolve`) | `{group}` | Telegram 纯 IP 连接走代理 |
-| 13 | `MATCH` | `DIRECT` | 其余全部默认直连 |
+| 13–14 | `PROCESS-NAME`（`Gemini.exe` / `GeminiConnector.exe`） | `{group}` | Gemini 桌面客户端及本地连接服务走代理（兜底 TUN 下纯 IP / QUIC 连接） |
+| 15 | `MATCH` | `DIRECT` | 其余全部默认直连 |
 
 #### 白名单模式（`--mode whitelist`，28 条）
 

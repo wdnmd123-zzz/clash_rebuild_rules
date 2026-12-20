@@ -205,6 +205,8 @@ RULE_TEMPLATES = {
         'PROCESS-NAME,firefox.exe,{group}',                # Firefox 浏览器剩余海外站自动走代理
         'PROCESS-NAME,brave.exe,{group}',                  # Brave 浏览器剩余海外站自动走代理
         'PROCESS-NAME,arc.exe,{group}',                    # Arc 浏览器剩余海外站自动走代理
+        'PROCESS-NAME,Gemini.exe,{group}',                 # Gemini 桌面客户端走代理（兜底 TUN 下纯 IP / QUIC 连接）
+        'PROCESS-NAME,GeminiConnector.exe,{group}',        # Gemini 桌面端本地连接服务走代理
         'MATCH,DIRECT',                                    # 非浏览器/系统/后台/开发工具其余未命中流量全部直连，杜绝偷跑代理流量
     ],
     'blacklist': [
@@ -220,6 +222,8 @@ RULE_TEMPLATES = {
         'RULE-SET,telegram,{group}',                       # Telegram 域名走代理
         'DOMAIN-SUFFIX,challenges.cloudflare.com,{group}', # Cloudflare 人机验证走代理，避免与代理站点出口 IP 不一致导致 Turnstile 失败
         'RULE-SET,telegramcidr,{group},no-resolve',        # Telegram 纯 IP 连接走代理（免 DNS 解析）
+        'PROCESS-NAME,Gemini.exe,{group}',                 # Gemini 桌面客户端走代理（兜底 TUN 下纯 IP / QUIC 连接）
+        'PROCESS-NAME,GeminiConnector.exe,{group}',        # Gemini 桌面端本地连接服务走代理
         'MATCH,DIRECT',                                    # 其余全部默认直连（微软/VS Code/Steam 下载/Qoder/Trae/Magpie/国内及可直连海外服务）
     ],
     'whitelist': [

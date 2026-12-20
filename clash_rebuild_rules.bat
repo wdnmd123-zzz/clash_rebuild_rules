@@ -177,6 +177,8 @@ $script:RuleTemplates = @{
         'PROCESS-NAME,firefox.exe,{group}',
         'PROCESS-NAME,brave.exe,{group}',
         'PROCESS-NAME,arc.exe,{group}',
+        'PROCESS-NAME,Gemini.exe,{group}',
+        'PROCESS-NAME,GeminiConnector.exe,{group}',
         'MATCH,DIRECT'
     )
     'blacklist' = @(
@@ -192,6 +194,8 @@ $script:RuleTemplates = @{
         'RULE-SET,telegram,{group}',
         'DOMAIN-SUFFIX,challenges.cloudflare.com,{group}',
         'RULE-SET,telegramcidr,{group},no-resolve',
+        'PROCESS-NAME,Gemini.exe,{group}',
+        'PROCESS-NAME,GeminiConnector.exe,{group}',
         'MATCH,DIRECT'
     )
     'whitelist' = @(
